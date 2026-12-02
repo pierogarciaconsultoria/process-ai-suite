@@ -200,6 +200,14 @@ function EntrevistaProcessoPage() {
   const passo = useMemo(() => (estado ? descreverPasso(ROTEIRO_PADRAO, estado) : null), [estado]);
   const ocupado = pendente !== null;
 
+  // Sobe o botão de ajuda para não cobrir o Enviar da caixa de resposta.
+  useEffect(() => {
+    document.body.dataset.entrevistaPeter = "true";
+    return () => {
+      delete document.body.dataset.entrevistaPeter;
+    };
+  }, []);
+
   useEffect(() => {
     let cancelado = false;
     const carregar = async () => {

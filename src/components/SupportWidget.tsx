@@ -78,14 +78,14 @@ const SupportWidget = () => {
 
   return (
     <>
-      {/* Some na tela de conversa com o Peter, onde cobriria o botão Enviar. */}
-      <div className="no-print fixed bottom-6 right-6 z-50 [body[data-conversa-peter]_&]:hidden">
+      {/* Some na conversa com o Peter e sobe na entrevista, para não cobrir o botão Enviar. */}
+      <div className="no-print fixed bottom-6 right-6 z-50 [body[data-conversa-peter]_&]:hidden [body[data-entrevista-peter]_&]:bottom-32">
         <Button size="icon" className="h-14 w-14 rounded-full shadow-lg" onClick={() => setOpen((v) => !v)}>
           <MessageCircle className="h-6 w-6" />
         </Button>
       </div>
       {open && (
-        <div className="fixed bottom-24 right-6 z-50 w-[360px] sm:w-[420px]">
+        <div className="fixed bottom-24 right-6 z-50 w-[360px] sm:w-[420px] [body[data-entrevista-peter]_&]:bottom-52">
           <Card className="shadow-2xl">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Ajuda com IA</CardTitle>
