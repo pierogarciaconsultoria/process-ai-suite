@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { DiagnosticoView, PlanoView } from "@/components/entrevista/AnaliseRoteiro";
+import { BotaoVoz } from "@/components/entrevista/BotaoVoz";
 import { emptyProcessoForm, type ProcessoFormData } from "@/data/processo-form-types";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -427,6 +428,7 @@ function EntrevistaProcessoPage() {
     aplicarTurno(iniciarTurno(ROTEIRO_PADRAO, iniciarRoteiroDoProcesso(ROTEIRO_PADRAO, form.nomeProcesso)), base, form);
   };
 
+  const juntarFala = (texto: string) => setInput((atual) => (atual.trim() ? `${atual.trimEnd()} ${texto}` : texto));
   const comecarTexto = () => {
     setModoTexto(true);
     setMensagens((atuais) => [...atuais, { role: "user", content: "Colar um texto" }, { role: "assistant", content: estado ? PEDIR_TEXTO_DURANTE : PEDIR_TEXTO }]);
@@ -673,6 +675,7 @@ function EntrevistaProcessoPage() {
                   rows={6}
                 />
                 <div className="flex justify-end gap-2">
+                  <BotaoVoz companyId={companyId} disabled={ocupado} onTexto={juntarFala} />
                   <Button variant="ghost" onClick={cancelarTexto} disabled={ocupado}>Cancelar</Button>
                   <Button onClick={() => void enviarTextoLivre(input)} disabled={ocupado || !input.trim()}>
                     Enviar texto <Send className="ml-2 h-4 w-4" />
@@ -775,6 +778,7 @@ function EntrevistaProcessoPage() {
                       }
                     }}
                   />
+                  <BotaoVoz companyId={companyId} disabled={ocupado} onTexto={juntarFala} />
                   <Button onClick={() => void enviarResposta(input)} disabled={ocupado || !input.trim()} aria-label="Enviar" className="shrink-0">
                     <span className="hidden sm:inline">Enviar</span>
                     <Send className="h-4 w-4 sm:ml-2" />

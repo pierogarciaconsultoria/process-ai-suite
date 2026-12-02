@@ -23,3 +23,6 @@ verify_jwt = true
 
 [functions.ai-generate-document]
 verify_jwt = true
+
+[functions.ai-transcrever-audio]
+verify_jwt = true

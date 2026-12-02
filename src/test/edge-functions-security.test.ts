@@ -12,6 +12,7 @@ const functions = [
   "ai-summarize-process",
   "ai-generate-document",
   "ai-peter-chat",
+  "ai-transcrever-audio",
 ];
 
 describe("Edge Function security contract", () => {
