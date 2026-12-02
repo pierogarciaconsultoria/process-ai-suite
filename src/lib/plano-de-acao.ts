@@ -31,10 +31,24 @@ function ultimoDia(ano: number, mes: number): string | null {
   return mes >= 1 && mes <= 12 ? data(ano, mes, new Date(Date.UTC(ano, mes, 0)).getUTCDate()) : null;
 }
 
+// Soma dias, semanas ou meses a uma data ISO (meses longos param no último dia: 31/01 + 1 mês = 28/02).
+function somar(hoje: string, quantidade: number, unidade: string): string | null {
+  const [ano, mes, dia] = hoje.split("-").map(Number);
+  if (unidade.startsWith("dia")) return new Date(Date.UTC(ano, mes - 1, dia + quantidade)).toISOString().slice(0, 10);
+  if (unidade.startsWith("semana")) return new Date(Date.UTC(ano, mes - 1, dia + quantidade * 7)).toISOString().slice(0, 10);
+  const alvo = new Date(Date.UTC(ano, mes - 1 + quantidade, 1));
+  const ultimo = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate();
+  return data(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, Math.min(dia, ultimo));
+}
+
 // "15/12/2026", "2026-12-15", "12/2026" e "dezembro de 2026" viram data; o resto ("[a definir]",
 // "1º trimestre") fica só como texto. Mês sem dia vale até o último dia do mês.
-export function interpretarPrazo(texto: string): string | null {
+// Prazo relativo ("Sugestão: em até 30 dias", "2 semanas", "3 meses") conta a partir de `hoje`,
+// que no plano aprovado é o dia da aprovação.
+export function interpretarPrazo(texto: string, hoje = hojeISO()): string | null {
   const limpo = texto.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const relativo = limpo.match(/\b(\d{1,3})\s*(dias?|semanas?|mes(?:es)?)\b/);
+  if (relativo && Number(relativo[1]) > 0) return somar(hoje, Number(relativo[1]), relativo[2]);
   let m = limpo.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (m) return data(Number(m[3]), Number(m[2]), Number(m[1]));
   m = limpo.match(/^(\d{4})-(\d{2})-(\d{2})$/);

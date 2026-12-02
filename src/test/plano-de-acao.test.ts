@@ -33,6 +33,14 @@ describe("Plano de Ação", () => {
     expect(interpretarPrazo("31/02/2026")).toBeNull();
   });
 
+  it("converte prazo relativo em data, contando do dia da aprovação", () => {
+    expect(interpretarPrazo("Sugestão: em até 30 dias", "2026-12-02")).toBe("2027-01-01");
+    expect(interpretarPrazo("em até 60 dias", "2026-12-02")).toBe("2027-01-31");
+    expect(interpretarPrazo("2 semanas", "2026-12-02")).toBe("2026-12-16");
+    expect(interpretarPrazo("3 meses", "2026-11-30")).toBe("2027-02-28");
+    expect(interpretarPrazo("0 dias", "2026-12-02")).toBeNull();
+  });
+
   it("transforma o 5W2H em ações, uma por item, sem repetir", () => {
     const processo = processoComPlano([
       { oque: "Configurar cotação no ERP", quem: "[a definir]", quando: "[a definir]", porque: "Reduzir prazo" },
