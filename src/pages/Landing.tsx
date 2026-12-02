@@ -178,7 +178,7 @@ export default function Landing() {
           <div className="max-w-3xl space-y-6">
             <Badge variant="secondary" className="w-fit">Gestão de processos com IA · ISO 9001</Badge>
             <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-              Do processo contado ao procedimento aprovado, num só lugar.
+              Converse com o Peter e tenha o mapeamento, os indicadores e a documentação do seu processo.
             </h2>
             <p className="text-lg text-muted-foreground">
               O Peter entrevista quem faz o processo, encontra as causas dos problemas, desenha o mapa e escreve o
