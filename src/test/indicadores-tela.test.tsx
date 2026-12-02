@@ -66,8 +66,14 @@ describe("Tela de Indicadores", () => {
 
   it("lança o resultado do mês, mostra fora da meta e cria a ação", async () => {
     renderizar();
+    // Abre no painel: último resultado, meta e situação de cada indicador.
     expect(await screen.findByText("Entregas no prazo")).toBeInTheDocument();
-    expect(screen.getByText("≥ 95%")).toBeInTheDocument();
+    expect(screen.getByText("Meta ≥ 95% · Coordenadora")).toBeInTheDocument();
+    expect(screen.getByText("Nenhum resultado lançado")).toBeInTheDocument();
+
+    // Na tabela, lança o resultado do mês.
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Tabela" }));
+    expect(await screen.findByText("≥ 95%")).toBeInTheDocument();
     expect(screen.getByText("Sem resultado")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Lançar" }));

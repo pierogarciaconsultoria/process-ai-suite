@@ -45,6 +45,8 @@
     --sidebar-ring: 210 73% 87%;
 
     --success: 152 60% 40%;
+    /* Linha dos gráficos, validada (dataviz) contra o card claro #fff e o escuro #042125. */
+    --grafico-linha: 178 87% 30%;
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
@@ -55,6 +57,7 @@
   .dark {
     --background: 187 100% 6%;
     --foreground: 210 73% 94%;
+    --grafico-linha: 176 55% 42%;
 
     --card: 187 80% 8%;
     --card-foreground: 210 73% 94%;

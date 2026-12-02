@@ -165,3 +165,13 @@ export function acaoParaResultadoFora(indicador: Indicador, medicao: Medicao, us
     updated_by: userId,
   };
 }
+
+// Compara os dois últimos resultados lançados, levando em conta se o bom é subir ou descer.
+export function tendencia(indicador: Pick<Indicador, "id" | "sentido">, medicoes: Medicao[]): "melhorou" | "piorou" | "igual" | null {
+  const [ultima, anterior] = medicoes
+    .filter((medicao) => medicao.indicador_id === indicador.id)
+    .sort((a, b) => b.periodo.localeCompare(a.periodo));
+  if (!ultima || !anterior || ultima.valor === anterior.valor) return ultima && anterior ? "igual" : null;
+  const subiu = ultima.valor > anterior.valor;
+  return subiu === (indicador.sentido !== "menor") ? "melhorou" : "piorou";
+}

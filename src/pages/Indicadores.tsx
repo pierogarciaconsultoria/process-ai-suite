@@ -18,6 +18,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EditorIndicador, type RascunhoIndicador } from "@/components/indicadores/EditorIndicador";
 import { LancarResultado } from "@/components/indicadores/LancarResultado";
+import { PainelIndicadores } from "@/components/indicadores/PainelIndicadores";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAccessibleCompanyId } from "@/lib/active-company";
@@ -40,6 +42,7 @@ import { mensagemDoErroDoProcesso } from "@/lib/processo-duplicado";
 
 const TODOS = "todos";
 const MESES_NA_TELA = 6;
+const MESES_NO_PAINEL = 12;
 
 const Indicadores = () => {
   const navigate = useNavigate();
@@ -59,6 +62,8 @@ const Indicadores = () => {
   const [lancando, setLancando] = useState<{ indicador: Indicador; periodo: string } | null>(null);
   const [excluindo, setExcluindo] = useState<Indicador | null>(null);
   const periodos = useMemo(() => ultimosPeriodos(MESES_NA_TELA), []);
+  const periodosDoPainel = useMemo(() => ultimosPeriodos(MESES_NO_PAINEL), []);
+  const [visao, setVisao] = useState<"painel" | "tabela">("painel");
 
   useEffect(() => {
     let ativo = true;
@@ -188,7 +193,7 @@ const Indicadores = () => {
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex-row flex-wrap items-end justify-between gap-3 space-y-0">
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Processo</Label>
             <Select value={filtroProcesso} onValueChange={setFiltroProcesso}>
@@ -199,8 +204,17 @@ const Indicadores = () => {
               </SelectContent>
             </Select>
           </div>
+          <Tabs value={visao} onValueChange={(valor) => setVisao(valor as "painel" | "tabela")}>
+            <TabsList>
+              <TabsTrigger value="painel">Painel</TabsTrigger>
+              <TabsTrigger value="tabela">Tabela</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </CardHeader>
         <CardContent>
+          {visao === "painel" && !carregando && filtrados.length > 0 ? (
+            <PainelIndicadores indicadores={filtrados} medicoes={medicoes} periodos={periodosDoPainel} />
+          ) : (
           <div className="overflow-x-auto">
             <Table className="min-w-[900px]">
               <TableHeader>
@@ -293,6 +307,7 @@ const Indicadores = () => {
               </TableBody>
             </Table>
           </div>
+          )}
         </CardContent>
       </Card>
 
