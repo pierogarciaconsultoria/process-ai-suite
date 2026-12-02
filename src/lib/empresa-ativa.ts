@@ -13,6 +13,14 @@ export function lerEmpresaAtiva(): string | null {
   }
 }
 
+export function lerNomeDaEmpresaAtiva(): string {
+  try {
+    return window.localStorage.getItem(CHAVE_NOME) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export function trocarEmpresaAtiva(id: string, nome = ""): void {
   try {
     window.localStorage.setItem(CHAVE_ID, id);

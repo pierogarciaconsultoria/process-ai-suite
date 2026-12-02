@@ -99,7 +99,7 @@ const App = () => (
               <Route path="/termos" element={<DocumentoLegal tipo="termos" />} />
               <Route element={<AppLayout />}>
                 <Route path="/inicio" element={<PeterChat />} />
-                <Route path="/minhas-empresas" element={<Navigate to="/configuracoes/minhas-empresas" replace />} />
+                <Route path="/minhas-empresas" element={<ConsultorRoute><MinhasEmpresas /></ConsultorRoute>} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/empresas" element={<Empresas />} />
                 <Route path="/processos" element={<Processos />} />
@@ -120,7 +120,7 @@ const App = () => (
                 <Route path="/arquitetura" element={<Arquitetura />} />
               <Route path="/relatorios" element={<Relatorios />} />
                 <Route path="/configuracoes" element={<Configuracoes />} />
-              <Route path="/configuracoes/minhas-empresas" element={<ConsultorRoute><MinhasEmpresas /></ConsultorRoute>} />
+              <Route path="/configuracoes/minhas-empresas" element={<Navigate to="/minhas-empresas" replace />} />
               <Route path="/configuracoes/contas" element={<SuperAdminRoute><ConfigContas /></SuperAdminRoute>} />
               <Route path="/configuracoes/conta" element={<MinhaConta />} />
               <Route path="/configuracoes/empresas" element={<Empresas />} />

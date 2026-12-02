@@ -1,176 +1,88 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Building2, Landmark, Users, User, KeyRound, MessageSquare, Sparkles, FileText, ShieldCheck, Network } from "lucide-react";
+import type { ReactNode } from "react";
+import { Building2, FileText, Landmark, LifeBuoy, MessageSquare, Network, ShieldCheck, Sparkles, User, Users, type LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Badge } from "@/components/ui/badge";
 import { useAdminDaPlataforma } from "@/hooks/useAdminDaPlataforma";
 import { useMinhasContas } from "@/hooks/useMinhasContas";
-import { useEhConsultor } from "@/lib/perfil";
+import { lerNomeDaEmpresaAtiva, useEmpresaAtiva } from "@/lib/empresa-ativa";
+import { useEhConsultor, usePodeGerenciar } from "@/lib/perfil";
 
-const Configuracoes = () => {
+function Cartao({ icone: Icone, titulo, texto, para }: { icone: LucideIcon; titulo: string; texto: string; para: string }) {
   const navigate = useNavigate();
-  const { admin: showRestrictedSettings } = useAdminDaPlataforma();
+  return (
+    <button
+      type="button"
+      onClick={() => navigate(para)}
+      className="flex items-start gap-3 rounded-lg border bg-card p-4 text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary">
+        <Icone className="h-4 w-4 text-secondary-foreground" aria-hidden />
+      </span>
+      <span className="min-w-0">
+        <span className="block font-semibold text-foreground">{titulo}</span>
+        <span className="block text-sm text-muted-foreground">{texto}</span>
+      </span>
+    </button>
+  );
+}
+
+function Grupo({ titulo, extra, children, destaque = false }: { titulo: string; extra?: ReactNode; children: ReactNode; destaque?: boolean }) {
+  return (
+    <section className={destaque ? "space-y-3 rounded-xl border border-dashed bg-muted/40 p-4" : "space-y-3"}>
+      <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+        {titulo} {extra}
+      </h2>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+    </section>
+  );
+}
+
+// Cada perfil vê só o que pode usar: a Equipe fica com perfil e ajuda; Consultor e Gestor cuidam da
+// empresa; o administrador da conta vê a conta; o super admin vê também a plataforma.
+const Configuracoes = () => {
+  const { admin: superAdmin } = useAdminDaPlataforma();
   const contaAdministrada = useMinhasContas().find((conta) => conta.papel === "admin");
   const consultor = useEhConsultor();
+  const empresaId = useEmpresaAtiva();
+  const podeGerenciar = usePodeGerenciar(empresaId);
+  const cuidaDaEmpresa = podeGerenciar || consultor === true || superAdmin;
+  const nomeDaEmpresa = lerNomeDaEmpresaAtiva();
+
   return (
-    <div className="space-y-6 animate-fade-in max-w-6xl">
+    <div className="max-w-6xl space-y-8 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Configurações</h1>
-        <p className="text-muted-foreground">Configurações gerais do sistema</p>
+        <p className="text-muted-foreground">Dados da empresa, acessos e preferências.</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {contaAdministrada && (
-          <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/conta")}>
-            <CardHeader className="flex-row items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-                <Landmark className="h-5 w-5 text-secondary-foreground" />
-              </div>
-              <CardTitle>Minha conta</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{contaAdministrada.nome}: pessoas da conta, papéis e convites</p>
-            </CardContent>
-          </Card>
-        )}
-        {consultor && (
-          <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/minhas-empresas")}>
-            <CardHeader className="flex-row items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-                <Briefcase className="h-5 w-5 text-secondary-foreground" />
-              </div>
-              <CardTitle>Minhas empresas</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">Situação de cada cliente: ações atrasadas, indicadores e documentos pendentes</p>
-            </CardContent>
-          </Card>
-        )}
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/empresas")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <Building2 className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Empresas</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Gerencie empresas e dados organizacionais</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/estrutura")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <Network className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Setores, cargos e pessoas</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Estrutura da empresa usada nos procedimentos, aprovações e distribuição</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/normas")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <ShieldCheck className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Normas e requisitos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Normas e certificações da empresa que o Peter considera na análise</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/chamados")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <MessageSquare className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Chamados</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Abra e acompanhe chamados de suporte</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/usuarios")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <Users className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Usuários</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Gerencie usuários e perfis de acesso</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/perfil")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <User className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Perfil</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Atualize suas informações pessoais</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/alterar-senha")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <KeyRound className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Alterar Senha</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Defina uma nova senha de acesso</p>
-          </CardContent>
-        </Card>
-        {showRestrictedSettings && (
-          <>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/contas")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <Landmark className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Contas</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Consultorias e empresas que assinam o Peter: plano, situação e limites</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/roteiro-entrevista")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <MessageSquare className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Roteiro IA</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Edite o roteiro da entrevista com IA</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/skin-ia")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <Sparkles className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Skin da IA</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Personalize o nome e o estilo do assistente</p>
-          </CardContent>
-        </Card>
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate("/configuracoes/documentacao-processo")}>
-          <CardHeader className="flex-row items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-              <FileText className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <CardTitle>Documentação do Processo</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Padrão dos procedimentos: estrutura, manual de escrita e exemplo de atividade</p>
-          </CardContent>
-        </Card>
-          </>
-        )}
-      </div>
+      {cuidaDaEmpresa && (
+        <Grupo titulo="Empresa atual" extra={nomeDaEmpresa && <Badge variant="secondary" className="normal-case tracking-normal">{nomeDaEmpresa}</Badge>}>
+          <Cartao icone={Building2} titulo="Empresas" para="/configuracoes/empresas" texto="Dados, logo e cadastro das empresas" />
+          <Cartao icone={Network} titulo="Setores, cargos e pessoas" para="/configuracoes/estrutura" texto="Estrutura usada nos procedimentos e na distribuição" />
+          <Cartao icone={Users} titulo="Usuários e acessos" para="/configuracoes/usuarios" texto="Quem entra no sistema e com qual perfil" />
+          <Cartao icone={ShieldCheck} titulo="Normas e requisitos" para="/configuracoes/normas" texto="ISO, contratos e leis que o Peter considera" />
+        </Grupo>
+      )}
 
+      {contaAdministrada && (
+        <Grupo titulo="Minha conta">
+          <Cartao icone={Landmark} titulo="Conta e assinatura" para="/configuracoes/conta" texto={`${contaAdministrada.nome}: pessoas, papéis e convites`} />
+        </Grupo>
+      )}
+
+      <Grupo titulo="Você">
+        <Cartao icone={User} titulo="Perfil e senha" para="/configuracoes/perfil" texto="Seu nome e a senha de acesso" />
+        <Cartao icone={LifeBuoy} titulo="Ajuda e chamados" para="/configuracoes/chamados" texto="Abra e acompanhe pedidos de suporte" />
+      </Grupo>
+
+      {superAdmin && (
+        <Grupo titulo="Plataforma" extra={<Badge variant="outline" className="normal-case tracking-normal">Só super admin</Badge>} destaque>
+          <Cartao icone={Landmark} titulo="Contas" para="/configuracoes/contas" texto="Consultorias e empresas: plano, situação e limites" />
+          <Cartao icone={MessageSquare} titulo="Roteiro da entrevista" para="/configuracoes/roteiro-entrevista" texto="Perguntas e etapas da entrevista do Peter" />
+          <Cartao icone={Sparkles} titulo="Personalidade do Peter" para="/configuracoes/skin-ia" texto="Nome, tom e estilo do assistente" />
+          <Cartao icone={FileText} titulo="Padrão de documentação" para="/configuracoes/documentacao-processo" texto="Estrutura, manual de escrita e exemplo dos procedimentos" />
+        </Grupo>
+      )}
     </div>
   );
 };

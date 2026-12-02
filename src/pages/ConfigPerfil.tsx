@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, KeyRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -61,7 +61,7 @@ const ConfigPerfil = () => {
           <ChevronLeft className="h-4 w-4 mr-1" /> Voltar
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Perfil</h1>
+          <h1 className="text-2xl font-bold text-foreground">Perfil e senha</h1>
           <p className="text-muted-foreground">Atualize suas informações pessoais</p>
         </div>
       </div>
@@ -96,6 +96,18 @@ const ConfigPerfil = () => {
               <Button onClick={salvar} disabled={!canSave || saving}>{saving ? "Salvando..." : "Salvar"}</Button>
             </>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Senha</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">Defina uma nova senha de acesso.</p>
+          <Button variant="outline" onClick={() => navigate("/configuracoes/alterar-senha")}>
+            <KeyRound className="mr-2 h-4 w-4" /> Alterar senha
+          </Button>
         </CardContent>
       </Card>
     </div>

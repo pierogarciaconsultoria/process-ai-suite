@@ -10,6 +10,7 @@ import {
   ListChecks,
   Bot,
   Gauge,
+  Briefcase,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -33,6 +34,7 @@ import { lerEmpresaAtiva, trocarEmpresaAtiva, useEmpresaAtiva } from "@/lib/empr
 import { supabase } from "@/integrations/supabase/client";
 import { listarEmpresasDoUsuario } from "@/lib/empresas-do-usuario";
 import type { Session } from "@supabase/supabase-js";
+import { useEhConsultor } from "@/lib/perfil";
 
 const mainItems = [
   { title: "Peter", url: "/inicio", icon: Bot },
@@ -43,6 +45,9 @@ const mainItems = [
   { title: "Plano de Ação", url: "/plano-de-acao", icon: ListChecks },
   { title: "Relatórios", url: "/relatorios", icon: FileText },
 ];
+
+// Painel das empresas clientes, só para quem atende várias (Consultor).
+const itemMinhasEmpresas = { title: "Minhas empresas", url: "/minhas-empresas", icon: Briefcase };
 
 const configItems = [{ title: "Configurações", url: "/configuracoes", icon: Settings }];
 
@@ -60,6 +65,7 @@ export function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const isActive = (path: string) => location.pathname.startsWith(path);
+  const consultor = useEhConsultor();
   const empresaAtiva = useEmpresaAtiva();
   const [empresas, setEmpresas] = useState<EmpresaOption[]>([]);
   const [loadingEmpresas, setLoadingEmpresas] = useState(true);
@@ -235,7 +241,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Menu Principal</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainItems.map((item) => (
+              {(consultor ? [...mainItems.slice(0, 2), itemMinhasEmpresas, ...mainItems.slice(2)] : mainItems).map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild

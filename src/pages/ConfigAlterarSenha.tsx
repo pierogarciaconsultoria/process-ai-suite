@@ -10,7 +10,7 @@ const ConfigAlterarSenha = () => {
   return (
     <div className="space-y-6 animate-fade-in max-w-2xl">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" onClick={() => navigate("/configuracoes")}>
+        <Button variant="ghost" onClick={() => navigate("/configuracoes/perfil")}>
           <ChevronLeft className="h-4 w-4 mr-1" /> Voltar
         </Button>
         <div>

@@ -72,17 +72,17 @@ describe("acesso de super admin", () => {
     mockedUseAuthUser.mockReturnValue({ user: { email: "usuario@empresa.com" } as never, loading: false });
     render(<MemoryRouter><Configuracoes /></MemoryRouter>);
 
-    expect(screen.queryByText("Roteiro IA")).not.toBeInTheDocument();
-    expect(screen.queryByText("Skin da IA")).not.toBeInTheDocument();
-    expect(screen.queryByText("Documentação do Processo")).not.toBeInTheDocument();
+    expect(screen.queryByText("Roteiro da entrevista")).not.toBeInTheDocument();
+    expect(screen.queryByText("Personalidade do Peter")).not.toBeInTheDocument();
+    expect(screen.queryByText("Padrão de documentação")).not.toBeInTheDocument();
   });
 
-  it("exibe os três cards para o super admin", () => {
+  it("exibe os três cards para o super admin", async () => {
     mockedUseAuthUser.mockReturnValue({ user: { email: "contato@pierogarcia.com.br" } as never, loading: false });
     render(<MemoryRouter><Configuracoes /></MemoryRouter>);
 
-    expect(screen.getByText("Roteiro IA")).toBeInTheDocument();
-    expect(screen.getByText("Skin da IA")).toBeInTheDocument();
-    expect(screen.getByText("Documentação do Processo")).toBeInTheDocument();
+    expect(await screen.findByText("Roteiro da entrevista")).toBeInTheDocument();
+    expect(screen.getByText("Personalidade do Peter")).toBeInTheDocument();
+    expect(screen.getByText("Padrão de documentação")).toBeInTheDocument();
   });
 });

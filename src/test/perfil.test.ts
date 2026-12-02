@@ -28,11 +28,12 @@ describe("Perfis", () => {
     expect(ehConsultor({ ...nada, superAdmin: true })).toBe(true);
   });
 
-  it("Minhas empresas fica em Configurações, protegida, e saiu do menu principal", () => {
+  it("Minhas empresas é item do menu, só para o Consultor, e a rota é protegida", () => {
     const app = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
     const menu = readFileSync(resolve(process.cwd(), "src/components/AppSidebar.tsx"), "utf8");
-    expect(app).toContain('path="/configuracoes/minhas-empresas" element={<ConsultorRoute><MinhasEmpresas /></ConsultorRoute>}');
-    expect(app).toContain('path="/minhas-empresas" element={<Navigate to="/configuracoes/minhas-empresas" replace />}');
-    expect(menu).not.toContain('url: "/minhas-empresas"');
+    expect(app).toContain('path="/minhas-empresas" element={<ConsultorRoute><MinhasEmpresas /></ConsultorRoute>}');
+    expect(app).toContain('path="/configuracoes/minhas-empresas" element={<Navigate to="/minhas-empresas" replace />}');
+    expect(menu).toContain('url: "/minhas-empresas"');
+    expect(menu).toContain("consultor ? [");
   });
 });
