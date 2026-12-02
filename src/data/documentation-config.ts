@@ -936,6 +936,14 @@ export const MODELO_DO_PETER: Record<TipoProcedimento, { id: string; nome: strin
   "Instrução de Trabalho": { id: "5e7e0001-0000-4000-8000-000000000002", nome: "Instrução de Trabalho (padrão do Peter)", sigla: "IT" },
 };
 
+// Próximo código da sigla na empresa (PR-004 depois de PR-003), pela mesma regra do gatilho
+// assign_generated_document_code do banco, que é quem grava o código de fato ao salvar.
+export function proximoCodigo(sigla: "PR" | "IT", codigos: string[]): string {
+  const padrao = new RegExp(`^${sigla}-(\\d+)$`);
+  const maior = codigos.reduce((max, codigo) => Math.max(max, Number(padrao.exec(codigo)?.[1] ?? 0)), 0);
+  return `${sigla}-${String(maior + 1).padStart(3, "0")}`;
+}
+
 // O que vai à função de geração. As seções só valem para o procedimento sem processo mapeado;
 // com processo, a estrutura vem do padrão do Peter no servidor.
 export function modeloDoPeter(tipo: TipoProcedimento) {

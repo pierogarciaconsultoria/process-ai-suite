@@ -30,6 +30,7 @@ import {
   formatRevision,
   modeloDoPeter,
   MODELO_DO_PETER,
+  proximoCodigo,
   recomendarTipoDocumento,
   PROCEDURE_CATEGORIES,
   type TipoProcedimento,
@@ -1369,7 +1370,7 @@ export default function Documentos() {
                     className="h-[55vh] w-full rounded-md border bg-white"
                     srcDoc={documentoHtml(previewMarkdown, {
                       titulo: previewTitle,
-                      codigo: `${MODELO_DO_PETER[tipoDocumento].sigla}-___`,
+                      codigo: proximoCodigo(MODELO_DO_PETER[tipoDocumento].sigla, documents.map((doc) => doc.code)),
                       revisao: "00",
                       aprovadoEm: null,
                       elaboradoPor: sourceMode === "linked_process" ? selectedProcess?.responsavel ?? "" : independentDraft.owner,
